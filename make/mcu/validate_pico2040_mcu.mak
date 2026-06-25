@@ -15,8 +15,7 @@ ifeq ($(filter $(MCU),$(MCU_LIST)),$(MCU))
 
     ifeq ($(filter $(MCU),$(PICO2040_LIST)),$(MCU))
         MCU_VARIANT := PICO_2040
-#       MCU_STARTUP_FILE := blinky/config/pico2040/quirks/pico-sdk/crt0.S
-        MCU_LINKER_SCRIPT := default_pico2040.ld
+        MCU_LINKER_SCRIPT := memmap_default.ld
         BOOT_LINKER_SCRIPT := boot_stage2.ld
     else
         $(error MCU_VARIANT not set for $(MCU))

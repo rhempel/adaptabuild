@@ -50,7 +50,7 @@ ifeq ($(filter $(MCU),$(MCU_LIST)),$(MCU))
 #    MCU_FLOAT := hard
 # -- NO FP FOR CMRX FOR NOW ...
     MCU_LDPATH := thumb/v7-m/nofp
-    MCU_FLOAT := soft
+    MCU_FLOAT := softfp
     MCU_LINKER_SCRIPT := linker_script.ld
 
 	include $(ADAPTABUILD_PATH)/make/toolchain/arm-none-eabi.mak

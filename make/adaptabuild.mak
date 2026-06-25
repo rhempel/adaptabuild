@@ -401,7 +401,7 @@ $(BUILD_PATH)/$(PRODUCT)/$(PRODUCT).boot: $(MODULE_LIBS) $(BOOT_LDSCRIPT)
 	$(LD) -g -o $@.elf  $(SYSTEM_BOOT_OBJ) \
               $(LDGROUP) $(LDFLAGS) $(LDMAP) --cref
 	$(OBJCOPY) -O binary $@.elf $@.bin
-	$(PYTHON) $(SRC_PATH)/$(pico-sdk_PATH)/src/rp2_common/boot_stage2/pad_checksum \
+	$(PYTHON) $(SRC_PATH)/$(pico-sdk_PATH)/src/rp2040/boot_stage2/pad_checksum \
               -s 0xffffffff \
               $@.bin $@.padded_checksummed.s
 	$(CC) -c $(CFLAGS) $(DEPFLAGS) $(COVFLAGS) -o $@.padded_checksummed.o $@.padded_checksummed.s

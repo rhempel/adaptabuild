@@ -31,21 +31,21 @@ CDEFS += $(MCU_VARIANT) MICRO_STM32_GCC
 # the bootloader elf ends up with no sections
 # LDFLAGS += --gc-sections
 
-LDFLAGS += -L /usr/lib/picolibc/arm-none-eabi/lib/$(MCU_LDPATH)
-LDFLAGS += -lc -lm
+LIBC_LIBS  = -L /usr/lib/picolibc/arm-none-eabi/lib/$(MCU_LDPATH)
+LIBC_LIBS += -lc -lm
 
 # TODO: This library path should be a symlink so that it's not
 #       version dependent - set this up when building the
 #       Docker image
 #
-GCC_VERSION ?= 10.3.1
+# GCC_VERSION ?= 10.3.1
+GCC_VERSION ?= 14.2.1
+LIBC_LIBS += -L /usr/lib/gcc/arm-none-eabi/$(GCC_VERSION)/$(MCU_LDPATH)
+LIBC_LIBS += -lgcc
 
-LDFLAGS += -L /usr/lib/gcc/arm-none-eabi/$(GCC_VERSION)/$(MCU_LDPATH)
-LDFLAGS += -lgcc
-
-# Choose one of these two for picolab - dummyhost for now ...
+# Choose one of these two for picolibcs - dummyhost for now ...
 #LDFLAGS +=  -lsemihost
-LDFLAGS +=  -ldummyhost
+#LDFLAGS +=  -ldummyhost
 
 # NOTE: These variables are not expanded at assignment time - they are
 #       deferred variables that are expanded when they are used!!!
@@ -53,7 +53,7 @@ LDFLAGS +=  -ldummyhost
 # That's so we can use shortcut variables like $@ that we cannot know
 # the value of until they are used.
 
-LDGROUP = --start-group $(MODULE_LIBS) --end-group
+LDGROUP = --start-group $(LIBC_LIBS) $(MODULE_LIBS) --end-group
 LDMAP = -Map=$@.map
 
 # ----------------------------------------------------------------------------
