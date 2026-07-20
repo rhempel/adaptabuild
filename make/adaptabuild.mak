@@ -232,10 +232,10 @@ $(call log_info,ABS_ROOT_PATH is $(ABS_ROOT_PATH))
 $(call log_info,ABS_SRC_PATH is $(ABS_SRC_PATH))
 
 make_cwd_relative_path = $(or $(patsubst /%,%,$(patsubst $(ABS_CWD_PATH)%,%,$(1))),.)
-make_src_relative_path = $(or $(patsubst /%,%,$(patsubst $(ABS_SRC_PATH)%,%,$(1))),.)
-
-make_cwd_relative_files = $(patsubst /%,%,$(patsubst $(ABS_CWD_PATH)%,%,$(1)))
-make_src_relative_files = $(patsubst /%,%,$(patsubst $(ABS_SRC_PATH)%,%,$(1)))
+# make_src_relative_path = $(or $(patsubst /%,%,$(patsubst $(ABS_SRC_PATH)%,%,$(1))),.)
+# 
+# make_cwd_relative_files = $(patsubst /%,%,$(patsubst $(ABS_CWD_PATH)%,%,$(1)))
+# make_src_relative_files = $(patsubst /%,%,$(patsubst $(ABS_SRC_PATH)%,%,$(1)))
 
 # This macro deserves some explaining ... the current module path can never
 # be an empty string, otherwise it messes up the pattern matching on the stem
