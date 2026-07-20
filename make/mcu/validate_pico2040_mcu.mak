@@ -14,54 +14,126 @@ ifeq ($(filter $(MCU),$(MCU_LIST)),$(MCU))
     # Pick the right MCU_VARIANT
 
     ifeq ($(filter $(MCU),$(PICO2040_LIST)),$(MCU))
-        MCU_VARIANT := PICO_2040
+        MCU_VARIANT := pico2040
+        MCU_FAMILY :=  pico2040
         MCU_LINKER_SCRIPT := memmap_default.ld
         BOOT_LINKER_SCRIPT := boot_stage2.ld
     else
         $(error MCU_VARIANT not set for $(MCU))
     endif
 
-    CDEFS += DNDEBUG
-    CDEFS += LIB_PICO_BIT_OPS=1 LIB_PICO_BIT_OPS_PICO=1
-    CDEFS += LIB_PICO_DIVIDER=1 LIB_PICO_DIVIDER_HARDWARE=1
-    CDEFS += LIB_PICO_DOUBLE=1 LIB_PICO_DOUBLE_PICO=1
-    CDEFS += LIB_PICO_FLOAT=1 LIB_PICO_FLOAT_PICO=1
-    CDEFS += LIB_PICO_INT64_OPS=1 LIB_PICO_INT64_OPS_PICO=1
-    CDEFS += LIB_PICO_MALLOC=1
-    CDEFS += LIB_PICO_MEM_OPS=1 LIB_PICO_MEM_OPS_PICO=1
-    CDEFS += LIB_PICO_PLATFORM=1
-    CDEFS += LIB_PICO_PRINTF=1 LIB_PICO_PRINTF_PICO=1
-    CDEFS += LIB_PICO_RUNTIME=1
-    CDEFS += LIB_PICO_STANDARD_LINK=1
-    CDEFS += LIB_PICO_STDIO=1 LIB_PICO_STDIO_UART=1
-    CDEFS += LIB_PICO_STDLIB=1
-    CDEFS += LIB_PICO_SYNC=1 LIB_PICO_SYNC_CRITICAL_SECTION=1 LIB_PICO_SYNC_MUTEX=1 LIB_PICO_SYNC_SEM=1
-    CDEFS += LIB_PICO_TIME=1
-    CDEFS += LIB_PICO_UTIL=1
-#    CDEFS += PICO_BOARD=\"pico\" PICO_BUILD=1 PICO_CMAKE_BUILD_TYPE=\"Release\"
-    CDEFS += PICO_COPY_TO_RAM=0
-    CDEFS += PICO_CXX_ENABLE_EXCEPTIONS=0
-#    CDEFS += PICO_NO_FLASH=0
-    CDEFS += PICO_NO_HARDWARE=0
-    CDEFS += PICO_ON_DEVICE=1
-    CDEFS += PICO_TARGET_NAME=\"helloworld\"
-    CDEFS += PICO_USE_BLOCKED_RAM=0
-    CDEFS += PICO_TIME_DEFAULT_ALARM_POOL_DISABLED
-#    CDEFS += __ARM_ARCH_6M__
-
-    MCU_FAMILY := RPI_PICO
-    MCU_ARCH := cortex-m0plus -march=armv6s-m
+    MCU_ARCH := cortex-m0plus -mthumb
     MCU_LDPATH := thumb/v6-m/nofp
 
 	include $(ADAPTABUILD_PATH)/make/toolchain/arm-none-eabi.mak
 
 	MCU_MAK += third_party/cmsis_core/adaptabuild_module.mak
 	MCU_MAK += third_party/pico-sdk/adaptabuild_module.mak
-
-    MCU_INCPATH += third_party/cmsis_core/Include
-    MCU_INCPATH += third_party/pico-sdk/src/common/pico_base/include
+    
+    MCU_CDEFS += PICO_RP2040
+    
+    MCU_INCPATH += third_party/pico-sdk/src/boards/include
+    MCU_INCPATH += third_party/pico-sdk/src/common/boot_picobin_headers/include
+    MCU_INCPATH += third_party/pico-sdk/src/common/boot_picoboot_headers/include
+    MCU_INCPATH += third_party/pico-sdk/src/common/boot_uf2_headers/include
+    MCU_INCPATH += third_party/pico-sdk/src/common/hardware_claim/include
+    MCU_INCPATH += third_party/pico-sdk/src/common/pico_base_headers/include
     MCU_INCPATH += third_party/pico-sdk/src/common/pico_binary_info/include
-    MCU_INCPATH += third_party/pico-sdk/src/rp2_common/pico_platform/include
-    MCU_INCPATH += third_party/pico-sdk/src/rp2_common/cmsis/stub/CMSIS/Device
+    MCU_INCPATH += third_party/pico-sdk/src/common/pico_bit_ops_headers/include
+    MCU_INCPATH += third_party/pico-sdk/src/common/pico_divider_headers/include
+    MCU_INCPATH += third_party/pico-sdk/src/common/pico_stdlib_headers/include
+    MCU_INCPATH += third_party/pico-sdk/src/common/pico_sync/include
+    MCU_INCPATH += third_party/pico-sdk/src/common/pico_time/include
+    MCU_INCPATH += third_party/pico-sdk/src/common/pico_usb_reset_interface_headers/include
+    MCU_INCPATH += third_party/pico-sdk/src/common/pico_util/include
+    MCU_INCPATH += third_party/pico-sdk/src/rp2040/boot_stage2/asminclude
+    MCU_INCPATH += third_party/pico-sdk/src/rp2040/boot_stage2/include
     MCU_INCPATH += third_party/pico-sdk/src/rp2040/hardware_regs/include
+    MCU_INCPATH += third_party/pico-sdk/src/rp2040/hardware_structs/include
+    MCU_INCPATH += third_party/pico-sdk/src/rp2040/pico_platform/include
+    MCU_INCPATH += third_party/pico-sdk/src/rp2040/pico_platform/script_include
+    MCU_INCPATH += third_party/pico-sdk/src/rp2_common/boot_bootrom_headers/include
+    MCU_INCPATH += third_party/pico-sdk/src/rp2_common/cmsis/include
+    MCU_INCPATH += third_party/pico-sdk/src/rp2_common/cmsis/stub/CMSIS/Core/Include
+    MCU_INCPATH += third_party/pico-sdk/src/rp2_common/cmsis/stub/CMSIS/Device
+    MCU_INCPATH += third_party/pico-sdk/src/rp2_common/cmsis/stub/CMSIS/Device/RP2040/Include
+    MCU_INCPATH += third_party/pico-sdk/src/rp2_common/hardware_adc/include
+    MCU_INCPATH += third_party/pico-sdk/src/rp2_common/hardware_base/include
+    MCU_INCPATH += third_party/pico-sdk/src/rp2_common/hardware_boot_lock/include
+    MCU_INCPATH += third_party/pico-sdk/src/rp2_common/hardware_clocks/include
+    MCU_INCPATH += third_party/pico-sdk/src/rp2_common/hardware_dcp/include
+    MCU_INCPATH += third_party/pico-sdk/src/rp2_common/hardware_divider/include
+    MCU_INCPATH += third_party/pico-sdk/src/rp2_common/hardware_dma/include
+    MCU_INCPATH += third_party/pico-sdk/src/rp2_common/hardware_exception/include
+    MCU_INCPATH += third_party/pico-sdk/src/rp2_common/hardware_flash/include
+    MCU_INCPATH += third_party/pico-sdk/src/rp2_common/hardware_gpio/include
+    MCU_INCPATH += third_party/pico-sdk/src/rp2_common/hardware_hazard3/include
+    MCU_INCPATH += third_party/pico-sdk/src/rp2_common/hardware_i2c/include
+    MCU_INCPATH += third_party/pico-sdk/src/rp2_common/hardware_interp/include
+    MCU_INCPATH += third_party/pico-sdk/src/rp2_common/hardware_irq/include
+    MCU_INCPATH += third_party/pico-sdk/src/rp2_common/hardware_pio/include
+    MCU_INCPATH += third_party/pico-sdk/src/rp2_common/hardware_pll/include
+    MCU_INCPATH += third_party/pico-sdk/src/rp2_common/hardware_powman/include
+    MCU_INCPATH += third_party/pico-sdk/src/rp2_common/hardware_psram/include
+    MCU_INCPATH += third_party/pico-sdk/src/rp2_common/hardware_pwm/include
+    MCU_INCPATH += third_party/pico-sdk/src/rp2_common/hardware_rcp/include
+    MCU_INCPATH += third_party/pico-sdk/src/rp2_common/hardware_resets/include
+    MCU_INCPATH += third_party/pico-sdk/src/rp2_common/hardware_riscv/include
+    MCU_INCPATH += third_party/pico-sdk/src/rp2_common/hardware_riscv_platform_timer/include
+    MCU_INCPATH += third_party/pico-sdk/src/rp2_common/hardware_rosc/include
+    MCU_INCPATH += third_party/pico-sdk/src/rp2_common/hardware_rtc/include
+    MCU_INCPATH += third_party/pico-sdk/src/rp2_common/hardware_sha256/include
+    MCU_INCPATH += third_party/pico-sdk/src/rp2_common/hardware_spi/include
+    MCU_INCPATH += third_party/pico-sdk/src/rp2_common/hardware_sync/include
+    MCU_INCPATH += third_party/pico-sdk/src/rp2_common/hardware_sync_spin_lock/include
+    MCU_INCPATH += third_party/pico-sdk/src/rp2_common/hardware_ticks/include
+    MCU_INCPATH += third_party/pico-sdk/src/rp2_common/hardware_timer/include
+    MCU_INCPATH += third_party/pico-sdk/src/rp2_common/hardware_uart/include
+    MCU_INCPATH += third_party/pico-sdk/src/rp2_common/hardware_vreg/include
+    MCU_INCPATH += third_party/pico-sdk/src/rp2_common/hardware_watchdog/include
+    MCU_INCPATH += third_party/pico-sdk/src/rp2_common/hardware_xip_cache/include
+    MCU_INCPATH += third_party/pico-sdk/src/rp2_common/hardware_xosc/include
+    MCU_INCPATH += third_party/pico-sdk/src/rp2_common/pico_aon_timer/include
+    MCU_INCPATH += third_party/pico-sdk/src/rp2_common/pico_async_context/include
+    MCU_INCPATH += third_party/pico-sdk/src/rp2_common/pico_atomic/include
+    MCU_INCPATH += third_party/pico-sdk/src/rp2_common/pico_bootrom/include
+    MCU_INCPATH += third_party/pico-sdk/src/rp2_common/pico_btstack/include
+    MCU_INCPATH += third_party/pico-sdk/src/rp2_common/pico_clib_interface/include
+    MCU_INCPATH += third_party/pico-sdk/src/rp2_common/pico_cxx_options/include
+    MCU_INCPATH += third_party/pico-sdk/src/rp2_common/pico_cyw43_arch/include
+    MCU_INCPATH += third_party/pico-sdk/src/rp2_common/pico_cyw43_driver/include
+    MCU_INCPATH += third_party/pico-sdk/src/rp2_common/pico_double/include
+    MCU_INCPATH += third_party/pico-sdk/src/rp2_common/pico_fix/rp2040_usb_device_enumeration/include
+    MCU_INCPATH += third_party/pico-sdk/src/rp2_common/pico_flash/include
+    MCU_INCPATH += third_party/pico-sdk/src/rp2_common/pico_float/include
+    MCU_INCPATH += third_party/pico-sdk/src/rp2_common/pico_i2c_slave/include
+    MCU_INCPATH += third_party/pico-sdk/src/rp2_common/pico_int64_ops/include
+    MCU_INCPATH += third_party/pico-sdk/src/rp2_common/pico_low_power/include
+    MCU_INCPATH += third_party/pico-sdk/src/rp2_common/pico_lwip/include
+    MCU_INCPATH += third_party/pico-sdk/src/rp2_common/pico_malloc/include
+    MCU_INCPATH += third_party/pico-sdk/src/rp2_common/pico_mbedtls/include
+    MCU_INCPATH += third_party/pico-sdk/src/rp2_common/pico_mem_ops/include
+    MCU_INCPATH += third_party/pico-sdk/src/rp2_common/pico_multicore/include
+    MCU_INCPATH += third_party/pico-sdk/src/rp2_common/pico_platform_common/include
+    MCU_INCPATH += third_party/pico-sdk/src/rp2_common/pico_platform_compiler/include
+    MCU_INCPATH += third_party/pico-sdk/src/rp2_common/pico_platform_panic/include
+    MCU_INCPATH += third_party/pico-sdk/src/rp2_common/pico_platform_sections/include
+    MCU_INCPATH += third_party/pico-sdk/src/rp2_common/pico_printf/include
+    MCU_INCPATH += third_party/pico-sdk/src/rp2_common/pico_rand/include
+    MCU_INCPATH += third_party/pico-sdk/src/rp2_common/pico_runtime/include
+    MCU_INCPATH += third_party/pico-sdk/src/rp2_common/pico_runtime_init/include
+    MCU_INCPATH += third_party/pico-sdk/src/rp2_common/pico_sha256/include
+    MCU_INCPATH += third_party/pico-sdk/src/rp2_common/pico_standard_link/script_include
+    MCU_INCPATH += third_party/pico-sdk/src/rp2_common/pico_status_led/include
+    MCU_INCPATH += third_party/pico-sdk/src/rp2_common/pico_stdio/include
+    MCU_INCPATH += third_party/pico-sdk/src/rp2_common/pico_stdio_rtt/include
+    MCU_INCPATH += third_party/pico-sdk/src/rp2_common/pico_stdio_semihosting/include
+    MCU_INCPATH += third_party/pico-sdk/src/rp2_common/pico_stdio_uart/include
+    MCU_INCPATH += third_party/pico-sdk/src/rp2_common/pico_stdio_usb/include
+    MCU_INCPATH += third_party/pico-sdk/src/rp2_common/pico_thread_local/include
+    MCU_INCPATH += third_party/pico-sdk/src/rp2_common/pico_time_adapter/include
+    MCU_INCPATH += third_party/pico-sdk/src/rp2_common/pico_unique_id/include
+    MCU_INCPATH += third_party/pico-sdk/src/rp2_common/pico_usb_reset/include
+    MCU_INCPATH += third_party/pico-sdk/src/rp2_common/tinyusb/include
+
 endif
