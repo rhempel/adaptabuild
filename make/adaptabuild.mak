@@ -2,8 +2,11 @@
 # adaptabuild.mak - top level adaptabuild system include
 #
 # AVOID CHANGING THIS FILE - Any build customizations needed for your
-#                            modules or product should be in the
-#                            adaptabuild_product.mak file
+#                            modules or product should be in one of:
+#
+#                            adaptabuild_config.mak
+#                            adaptabuild_product.mak
+#                            adaptabuild_artifacts.mak
 #
 # The goal of adaptabuild is to hide most of the makefile complexity from
 # developers that don't want to learn the insides of yet another way to
@@ -63,7 +66,7 @@ bif::
 #
 #       see: https://www.sphinx-doc.org/en/master/usage/restructuredtext/directives.html#directive-literalinclude
 #
-# The adaptabuild system lets you run make for your project from anywhere
+# The adaptabuild system lets you run ``make`` for your project from anywhere
 # in the file system. That might not seem like a big deal but it can really
 # simplify your CI pipeline command structure. This means that:
 #
@@ -79,18 +82,18 @@ bif::
 # under some conditions. For reaons that will become clear later, these values
 # must NEVER evaluate to an empty string.
 #
-# The make program has built-in functions to handle path manipulations, and
+# The ``make`` program has built-in functions to handle path manipulations, and
 # we wil take advantage of them together with the text manipulation functions
-# to generate clean path and filenames.
+# to generate clean paths and filenames.
 #
-# We will use the following path to illustrate the three possibilities
+# We will use the following paths to illustrate the three possibilities
 # for pathnames that need to be handled in adaptabuild
 #
-# /home/you/path/to/project                             - "root" of the project to be build
+# /home/you/path/to/project                             - "root" of the project to be built
 # /home/you/path/to/project/adaptabuild                 - submodule containing the adaptabuild system
-# /home/you/path/to/project/adaptabuild_root.mak        - top level adaptabuild makefile
-# /home/you/path/to/project/$(BUILD_PATH)               * location of ALL generated output
-# /home/you/path/to/project/$(SRC_PATH)                 * location of ALL source code
+# /home/you/path/to/project/adaptabuild_config.mak      - top level adaptabuild makefile
+# /home/you/path/to/project/$(BUILD_PATH)               - location of ALL generated output
+# /home/you/path/to/project/$(SRC_PATH)                 - location of ALL source code
 # /home/you/path/to/project/$(SRC_PATH)/foo             - location of product "foo" source code
 # /home/you/path/to/project/$(SRC_PATH)/third-party/bar - location of third party module "baz" source code
 #
@@ -115,13 +118,13 @@ bif::
 # intermediate files from the source code so that it's easier to set up
 # the `.gitignore` file.
 #
-# BUILD_PATH should never be the same as ROOT_PATH, and it should
-# be a separate path that will be created by adaptabuild. for example:
+# BUILD_PATH should never be the same as ROOT_PATH, it should be under
+# ROOT_PATH, and it will be created by adaptabuild. for example:
 #
 # BUILD_PATH := $(ROOT_PATH)/path/to/build
 #
 # Similarly, we can define the SRC_PATH like this, but unlike BUILD_PATH
-# is is allowable for SRC_PATH to be the same as ROOT_PATH.
+# it is allowable for SRC_PATH to be the same as ROOT_PATH.
 #
 # SRC_PATH := $(ROOT_PATH)/path/to/src
 #
@@ -147,9 +150,12 @@ bif::
 # located as long as they are below SRC_PATH - adaptabuild figures out
 # all the paths to your source and build files.
 #
-# Rather than continuously applying macros to clean up the paths in
-# multiple locations, we can take advantage of make's stem rules to
-# simplify our dependency patterns.
+# If for some reason your source files cannot be organized under SRC_PATH
+# you can still set up your project to follow this convetion by using ``symlinks``.
+#
+# Rather than continuously applying macros to clean up the paths in multiple
+# locations, we can take advantage of make's stem rules to simplify our
+# dependency patterns.
 #
 # TARGET_STEM := $(BUILD_PATH)/$(MODULE_PATH)
 # PREREQ_STEM := $(SRC_PATH)/$(MODULE_PATH)
@@ -166,11 +172,15 @@ bif::
 # $(BUILD_PATH)/module_A/util.c
 # $(BUILD_PATH)/module_B/util.c
 #
+# When building module_A, we have:
+#
+# TARGET_STEM = $(BUILD_PATH)/module_A
+#
 # The % in the stem rules is just "util" and the stems are long enough that
 # adaptabuild will automatically apply the correct module specific compiler
 # definitions or flags that you set up.
 #
-# We will discuss how "module namespaces" are creates to ensure that each
+# We will discuss how "module namespaces" are created to ensure that each
 # module has its own set of overrides for the build process.
 #
 # How does the $(MODULE_PATH) get set? The key is in the
@@ -189,7 +199,7 @@ bif::
 #
 # Your module specification doesn't need to worry about any external make
 # variables, because the adapatabuild/make/library.mak file transforms
-# your file list into something the stem rules can use. THe simplified
+# your file list into something the stem rules can use. The simplified
 # transformation looks like this:
 #
 # motor_SRC := core/speed.c main.c
@@ -344,7 +354,6 @@ $(call log_info,ABS_ARTIFACTS_PATH is $(ABS_ARTIFACTS_PATH))
 ARTIFACTS_PATH := $(call make_cwd_relative_path,$(ABS_ARTIFACTS_PATH))
 $(call log_info,ARTIFACTS_PATH is $(ARTIFACTS_PATH))
 
-
 # ----------------------------------------------------------------------------
 # Do NOT move this include - it MUST be before the definition of any target
 #                            artifacts or the top level module so that any
@@ -379,8 +388,6 @@ $(call log_notice,TESTABLE_MODULES is $(TESTABLE_MODULES))
 #
 # NOTE: Improve the method of detecting if a bootloader is needed by
 # adding a top_level define in the ?adaptabuild_product.mak? file
-#
-# NOTE: Consider something other than WEAK_OVERRIDES - maybe ADDITIONAL_OBJECTS
 #
 # NOTE: This bootloader generation is specifically for RP2040. Consider
 #       making the boodloader post processing specific to a product of

@@ -14,7 +14,6 @@ $(call log_debug,LIBC_INCPATH is $(LIBC_INCPATH))
 $(MODULE)_INCPATH := $(call make_cwd_relative_path,$(abspath $(addprefix $(SRC_PATH)/,$($(MODULE)_INCPATH))))
 $(call log_debug,adjusted $(MODULE)_INCPATH is $($(MODULE)_INCPATH))
 
-
 # NOTE: The $(addprefix) function also strips whitespace from around the
 #       variable(s) as a side effect. In the case of CFLAGS we add an
 #       empty prefix to stay consistent instead of using the $(strip) function.
