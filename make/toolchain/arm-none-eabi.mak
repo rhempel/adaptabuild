@@ -53,7 +53,7 @@ LIBC_LIBS += -lgcc
 # That's so we can use shortcut variables like $@ that we cannot know
 # the value of until they are used.
 
-LDGROUP = --start-group $(LIBC_LIBS) $(MODULE_LIBS) --end-group
+LDGROUP = --start-group $(LIBC_LIBS) $(MODULE_LIBS) --end-group $(MODULE_LIBS) 
 LDMAP = -Map=$@.map
 
 # ----------------------------------------------------------------------------

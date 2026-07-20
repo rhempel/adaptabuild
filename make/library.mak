@@ -78,6 +78,33 @@ $(MODULE)_DEP := $(subst .o,.d,$($(MODULE)_OBJ))
 
 $(call log_notice,$(MODULE)_DEP is $($(MODULE)_DEP))
 
+# Magic here: The GNU linker cannot resolve weak overrides if they are contained
+#             in a library, for whatever reason. The objects contiaining the overrides
+#             must be specified early in the linker command line, so we create a module
+#             specific variable for the override objects.
+#
+#             That still gives the developer an opportunity to filter out objects that
+#             they override themselves.
+#
+#             Note that the object file with the weak overrides is still in the
+#             library - this just gives us a way of listing those objects separately.
+#
+# The transformation is the same as above, except the source list is $(MODULE)_WEAK_SRC
+#
+$(call log_notice,$(MODULE)_WEAK_SRC is $($(MODULE)_WEAK_SRC))
+
+$(MODULE)_WEAK_OBJ := $(subst .c,.o,\
+                        $(subst .cpp,.o,\
+                          $(subst .C,.o,\
+                            $(subst .s,.o,\
+                              $(subst .S,.o,$($(MODULE)_WEAK_SRC))))))
+
+$(call log_notice,$(MODULE)_WEAK_OBJ is $($(MODULE)_WEAK_OBJ))
+
+$(MODULE)_WEAK_OBJ := $(addprefix $(TARGET_STEM)/,$($(MODULE)_WEAK_OBJ))
+
+$(call log_notice,$(MODULE)_WEAK_OBJ is $($(MODULE)_WEAK_OBJ))
+
 # Magic here: Add the PREREQ_STEM to the source file list
 #             and the TARGET_STEM to the object and dependency lists
 #  

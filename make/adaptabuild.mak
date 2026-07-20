@@ -298,6 +298,8 @@ MODULE_LIBS :=
 
 TESTABLE_MODULES :=
 
+WEAK_OVERRIDES :=
+
 # ----------------------------------------------------------------------------
 # Do NOT move this include - it MUST be after the definition of SRC_PATH
 #                            and before the including adaptabuild_product.mak
@@ -397,7 +399,6 @@ ifeq ($(BOOT_LINKER_SCRIPT),)
     bootloader :
 else
     bootloader : $(BUILD_PATH)/$(PRODUCT)/$(PRODUCT).boot
-    WEAK_OVERRIDES += $(BUILD_PATH)/$(PRODUCT)/$(PRODUCT).boot.padded_checksummed.o
 endif
 
 BOOT_LDSCRIPT := $(SRC_PATH)/$(PRODUCT)/config/$(MCU)/$(BOOT_LINKER_SCRIPT)
@@ -436,14 +437,8 @@ endif
 # TODO: Separate the linker options between host and embedded builds.
 #       Host builds use g++ which does not support --start-group
 #       Embedded builds need --start-group
-
-# THIS OBJECT IS ONLY NEEDED FOR rp2040 targets - add it as an additional
-# MCU specific prerequisite that is a general bootloader object for builds
-# that will include a bootloader
-
-#          $(BUILD_PATH)/$(PRODUCT)/$(PRODUCT).boot.padded_checksummed.o \
-
-$(BUILD_PATH)/$(PRODUCT)/$(PRODUCT): LDFLAGS += $(LDSCRIPT_PATH) -T$(LDSCRIPT) --gc-sections
+#
+$(BUILD_PATH)/$(PRODUCT)/$(PRODUCT): LDFLAGS += $(LDSCRIPT_PATH) -T$(LDSCRIPT) 
 $(BUILD_PATH)/$(PRODUCT)/$(PRODUCT): $(MODULE_LIBS) $(LDSCRIPT)
 	$(LD) -g -o $@.elf $(SYSTEM_STARTUP_OBJ) < \
           $(BUILD_PATH)/$(PRODUCT_MAIN).o \
