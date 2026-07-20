@@ -6,7 +6,7 @@
 # ----------------------------------------------------------------------------
 
 STM32H723xx_LIST := $(foreach _v_,VE VG ZE ZG,STM32H723$(_v_))
-STM32H725xx_LIST := $(foreach _v_,AE AG IE IG RE RG VE VG ZE ZG,STM32H723$(_v_))
+STM32H725xx_LIST := $(foreach _v_,AE AG IE IG RE RG VE VG ZE ZG,STM32H725$(_v_))
 
 STM32H730xx_LIST := $(foreach _v_,AB IB VB ZB,STM32H730$(_v_))
 STM32H733xx_LIST := $(foreach _v_,VG ZG,STM32H733$(_v_))
