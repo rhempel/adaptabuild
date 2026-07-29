@@ -16,21 +16,29 @@ ifeq ($(filter $(MCU),$(MCU_LIST)),$(MCU))
     ifeq ($(filter $(MCU),$(PICO2040_LIST)),$(MCU))
         MCU_VARIANT := pico2040
         MCU_FAMILY :=  pico2040
+        MCU_CDEFS += PICO_RP2040
+
+        MCU_INCPATH += third_party/pico-sdk/src/rp2040/boot_stage2/asminclude
+        MCU_INCPATH += third_party/pico-sdk/src/rp2040/boot_stage2/include
+        MCU_INCPATH += third_party/pico-sdk/src/rp2040/hardware_regs/include
+        MCU_INCPATH += third_party/pico-sdk/src/rp2040/hardware_structs/include
+        MCU_INCPATH += third_party/pico-sdk/src/rp2040/pico_platform/include
+        MCU_INCPATH += third_party/pico-sdk/src/rp2040/pico_platform/script_include
+        MCU_INCPATH += third_party/pico-sdk/src/rp2_common/cmsis/stub/CMSIS/Device/RP2040/Include
+        MCU_INCPATH += third_party/pico-sdk/src/rp2_common/pico_fix/rp2040_usb_device_enumeration/include
+
+        MCU_ARCH := cortex-m0plus -mfloat-abi=soft
+        MCU_LDPATH := thumb/v6-m/nofp
         MCU_LINKER_SCRIPT := memmap_default.ld
         BOOT_LINKER_SCRIPT := boot_stage2.ld
-    else
+   else
         $(error MCU_VARIANT not set for $(MCU))
     endif
-
-    MCU_ARCH := cortex-m0plus -mthumb
-    MCU_LDPATH := thumb/v6-m/nofp
 
 	include $(ADAPTABUILD_PATH)/make/toolchain/arm-none-eabi.mak
 
 	MCU_MAK += third_party/cmsis_core/adaptabuild_module.mak
 	MCU_MAK += third_party/pico-sdk/adaptabuild_module.mak
-    
-    MCU_CDEFS += PICO_RP2040
     
     MCU_INCPATH += third_party/pico-sdk/src/boards/include
     MCU_INCPATH += third_party/pico-sdk/src/common/boot_picobin_headers/include
@@ -46,17 +54,10 @@ ifeq ($(filter $(MCU),$(MCU_LIST)),$(MCU))
     MCU_INCPATH += third_party/pico-sdk/src/common/pico_time/include
     MCU_INCPATH += third_party/pico-sdk/src/common/pico_usb_reset_interface_headers/include
     MCU_INCPATH += third_party/pico-sdk/src/common/pico_util/include
-    MCU_INCPATH += third_party/pico-sdk/src/rp2040/boot_stage2/asminclude
-    MCU_INCPATH += third_party/pico-sdk/src/rp2040/boot_stage2/include
-    MCU_INCPATH += third_party/pico-sdk/src/rp2040/hardware_regs/include
-    MCU_INCPATH += third_party/pico-sdk/src/rp2040/hardware_structs/include
-    MCU_INCPATH += third_party/pico-sdk/src/rp2040/pico_platform/include
-    MCU_INCPATH += third_party/pico-sdk/src/rp2040/pico_platform/script_include
     MCU_INCPATH += third_party/pico-sdk/src/rp2_common/boot_bootrom_headers/include
     MCU_INCPATH += third_party/pico-sdk/src/rp2_common/cmsis/include
     MCU_INCPATH += third_party/pico-sdk/src/rp2_common/cmsis/stub/CMSIS/Core/Include
     MCU_INCPATH += third_party/pico-sdk/src/rp2_common/cmsis/stub/CMSIS/Device
-    MCU_INCPATH += third_party/pico-sdk/src/rp2_common/cmsis/stub/CMSIS/Device/RP2040/Include
     MCU_INCPATH += third_party/pico-sdk/src/rp2_common/hardware_adc/include
     MCU_INCPATH += third_party/pico-sdk/src/rp2_common/hardware_base/include
     MCU_INCPATH += third_party/pico-sdk/src/rp2_common/hardware_boot_lock/include
@@ -103,7 +104,6 @@ ifeq ($(filter $(MCU),$(MCU_LIST)),$(MCU))
     MCU_INCPATH += third_party/pico-sdk/src/rp2_common/pico_cyw43_arch/include
     MCU_INCPATH += third_party/pico-sdk/src/rp2_common/pico_cyw43_driver/include
     MCU_INCPATH += third_party/pico-sdk/src/rp2_common/pico_double/include
-    MCU_INCPATH += third_party/pico-sdk/src/rp2_common/pico_fix/rp2040_usb_device_enumeration/include
     MCU_INCPATH += third_party/pico-sdk/src/rp2_common/pico_flash/include
     MCU_INCPATH += third_party/pico-sdk/src/rp2_common/pico_float/include
     MCU_INCPATH += third_party/pico-sdk/src/rp2_common/pico_i2c_slave/include
@@ -135,5 +135,9 @@ ifeq ($(filter $(MCU),$(MCU_LIST)),$(MCU))
     MCU_INCPATH += third_party/pico-sdk/src/rp2_common/pico_unique_id/include
     MCU_INCPATH += third_party/pico-sdk/src/rp2_common/pico_usb_reset/include
     MCU_INCPATH += third_party/pico-sdk/src/rp2_common/tinyusb/include
+
+    baz::
+	  $(call log_warning,blinky baz)
+	  picotool uf2 convert $(BUILD_PATH)/$($(MODULE)_PATH)/$(PRODUCT).elf $(BUILD_PATH)/$($(MODULE)_PATH)/$(PRODUCT).uf2
 
 endif

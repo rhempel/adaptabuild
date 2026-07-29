@@ -97,7 +97,7 @@ ifeq ($(filter $(MCU),$(MCU_LIST)),$(MCU))
     endif
 
     MCU_FAMILY := stm32f0xx
-    MCU_ARCH := cortex-m0
+    MCU_ARCH := cortex-m0 -mfloat-abi=soft
     MCU_LDPATH := thumb/v6-m/nofp
     MCU_LINKER_SCRIPT := linker_script.ld
 
@@ -106,4 +106,8 @@ ifeq ($(filter $(MCU),$(MCU_LIST)),$(MCU))
 	MCU_MAK += third_party/cmsis_core/adaptabuild_module.mak
 	MCU_MAK += third_party/cmsis_device_f0/adaptabuild_module.mak
 	MCU_MAK += third_party/stm32f0xx_hal_driver/adaptabuild_module.mak
+
+    MCU_INCPATH += third_party/cmsis_core/Include
+    MCU_INCPATH += third_party/cmsis_device_f0/Include
+    MCU_INCPATH += third_party/stm32f0xx_hal_driver/Inc
 endif

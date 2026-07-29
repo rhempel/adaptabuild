@@ -34,9 +34,8 @@ ifeq ($(filter $(MCU),$(MCU_LIST)),$(MCU))
     BOOT_LINKER_SCRIPT :=
 
     MCU_FAMILY := MAX32xxx
-    MCU_ARCH := cortex-m4
+    MCU_ARCH := cortex-m4 -mfpu=fpv4-sp-d16 -mfloat-abi=hard
     MCU_LDPATH := thumb/v7e-m+fp/hard
-    MCU_FLOAT := hard
 
 	include $(ADAPTABUILD_PATH)/make/toolchain/arm-none-eabi.mak
 

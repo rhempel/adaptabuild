@@ -73,9 +73,8 @@ ifeq ($(filter $(MCU),$(MCU_LIST)),$(MCU))
     endif
 
     MCU_FAMILY := stm32l4xx
-    MCU_ARCH := cortex-m4
+    MCU_ARCH := cortex-m4 -mfpu=fpv4-sp-d16 -mfloat-abi=hard
     MCU_LDPATH := thumb/v7e-m+fp/hard
-    MCU_FLOAT := hard
     MCU_LINKER_SCRIPT := linker_script.ld
 
 	include $(ADAPTABUILD_PATH)/make/toolchain/arm-none-eabi.mak
@@ -83,4 +82,7 @@ ifeq ($(filter $(MCU),$(MCU_LIST)),$(MCU))
 	MCU_MAK += third_party/cmsis_core/adaptabuild_module.mak
 	MCU_MAK += third_party/cmsis_device_l4/adaptabuild_module.mak
 	MCU_MAK += third_party/stm32l4xx_hal_driver/adaptabuild_module.mak
+    MCU_INCPATH += third_party/cmsis_core/Include
+    MCU_INCPATH += third_party/cmsis-device_l4/Include
+    MCU_INCPATH += third_party/stm32l4xx_hal_driver/Inc
 endif

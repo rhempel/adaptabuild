@@ -19,12 +19,6 @@ CFLAGS += -g -specs=picolibc.specs
 CFLAGS += -mcpu=$(MCU_ARCH) -mthumb
 CFLAGS += -ffunction-sections -fdata-sections -fno-strict-aliasing
 
-ifeq (hard,$(MCU_FLOAT))
-    CFLAGS += -mfpu=fpv5-d16 -mfloat-abi=hard
-else
-    # Do nothing
-endif
-
 CDEFS += $(MCU_VARIANT) MICRO_STM32_GCC
 
 # Leave this commented out or undefined when building bootloaders, otherwise
@@ -53,7 +47,7 @@ LIBC_LIBS += -lgcc
 # That's so we can use shortcut variables like $@ that we cannot know
 # the value of until they are used.
 
-LDGROUP = --start-group $(LIBC_LIBS) $(MODULE_LIBS) --end-group $(MODULE_LIBS) 
+LDGROUP = --start-group $(LIBC_LIBS) $(MODULE_LIBS) --end-group
 LDMAP = -Map=$@.map
 
 # ----------------------------------------------------------------------------

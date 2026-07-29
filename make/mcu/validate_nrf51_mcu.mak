@@ -25,7 +25,7 @@ ifeq ($(filter $(MCU),$(MCU_LIST)),$(MCU))
     endif
 
     MCU_FAMILY := NRF51
-    MCU_ARCH := cortex-m0
+    MCU_ARCH := cortex-m0plus -mfloat-abi=soft
     MCU_LDPATH := thumb/v6-m/nofp
 
 	include $(ADAPTABUILD_PATH)/make/toolchain/arm-none-eabi.mak

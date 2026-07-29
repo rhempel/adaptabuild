@@ -15,6 +15,7 @@ ifeq ($(filter $(MCU),$(MCU_LIST)),$(MCU))
 
     ifeq ($(filter $(MCU),$(NRF52832_LIST)),$(MCU))
         MCU_VARIANT := NRF52832_XXAA
+
         MCU_STARTUP_FILE := gcc_startup_nrf52.S
         MCU_SYSTEM_FILE := system_nrf52.c
         LDSCRIPT_PATH := $(SRC_PATH)/third_party/nrfx
@@ -25,9 +26,8 @@ ifeq ($(filter $(MCU),$(MCU_LIST)),$(MCU))
     endif
 
     MCU_FAMILY := NRF52
-    MCU_ARCH := cortex-m4
+    MCU_ARCH := cortex-m4 -mfpu=fpv4-sp-d16 -mfloat-abi=hard
     MCU_LDPATH := thumb/v7e-m+fp/hard
-    MCU_FLOAT := hard
 
 	include $(ADAPTABUILD_PATH)/make/toolchain/arm-none-eabi.mak
 

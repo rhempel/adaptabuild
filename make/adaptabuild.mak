@@ -375,12 +375,6 @@ include $(MCU_MAK)
 #
 include $(ROOT_PATH)/adaptabuild_artifacts.mak
 
-# Not sure if this is needed - do we need a rule about how to name a module?
-# or if a product should have at least a dummy file - normally we have main.c
-# in the product folder
-#
--include $(SRC_PATH)/$(PRODUCT)/adaptabuild_module.mak
-
 # Inform the user about all of the modules that have unit tests available
 #
 $(call log_notice,TESTABLE_MODULES is $(TESTABLE_MODULES))

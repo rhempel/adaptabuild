@@ -12,7 +12,7 @@ STM32G474xx_LIST := $(foreach _x_,xx CB CC CE MB MC ME PB PC PE QB QC QE RB RC R
 STM32G483xx_LIST := $(foreach _x_,xx CE ME PE QE RE VE,                                    STM32G483$(_x_))
 STM32G484xx_LIST := $(foreach _x_,xx CE ME PE QE RE VE,                                    STM32G484$(_x_))
 STM32G491xx_LIST := $(foreach _x_,xx CC CE KC KE MC ME RC RE VC VE,                        STM32G491$(_x_))
-STM32G4A1xx_LIST := $(foreach _x_,xx  CE KE ME RE VE,                                      STM32G4A1$(_x_))
+STM32G4A1xx_LIST := $(foreach _x_,xx CE KE ME RE VE,                                       STM32G4A1$(_x_))
 
 MCU_LIST := $(STM32G431xx_LIST)  $(STM32G441xx_LIST)
 MCU_LIST += $(STM32G473xx_LIST)  $(STM32G474xx_LIST)
@@ -40,17 +40,13 @@ ifeq ($(filter $(MCU),$(MCU_LIST)),$(MCU))
         MCU_VARIANT := STM32G491xx
     else ifeq ($(filter $(MCU),$(STM32G4A1xx_LIST)),$(MCU))
         MCU_VARIANT := STM32G4A1xx
-   else
+    else
         $(error MCU_VARIANT not set for $(MCU))
     endif
 
     MCU_FAMILY := stm32g4xx
-    MCU_ARCH := cortex-m4  -mfpu=fpv4-sp-d16
-#    MCU_LDPATH := thumb/v7e-m+fp/hard
-#    MCU_FLOAT := hard
-# -- NO FP FOR CMRX FOR NOW ...
-    MCU_LDPATH := thumb/v7-m/nofp
-    MCU_FLOAT := softfp
+    MCU_ARCH := cortex-m4 -mfpu=fpv4-sp-d16 -mfloat-abi=hard
+    MCU_LDPATH := thumb/v7e-m+fp/hard
     MCU_LINKER_SCRIPT := linker_script.ld
 
 	include $(ADAPTABUILD_PATH)/make/toolchain/arm-none-eabi.mak
@@ -59,6 +55,7 @@ ifeq ($(filter $(MCU),$(MCU_LIST)),$(MCU))
 	MCU_MAK += third_party/cmsis-device-g4/adaptabuild_module.mak
 	MCU_MAK += third_party/stm32g4xx-hal-driver/adaptabuild_module.mak
 
-    MCU_INCPATH += third_party/cmsis-device-g4/Include
     MCU_INCPATH += third_party/cmsis_core/Include
+    MCU_INCPATH += third_party/cmsis-device-g4/Include
+    MCU_INCPATH += third_party/stm32g4xx-hal-driver/Inc
 endif
