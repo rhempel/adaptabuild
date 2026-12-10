@@ -19,6 +19,14 @@ MKPATH := mkdir -p
 PYTHON := python3
 
 # ----------------------------------------------------------------------------
+# Controls the output of the command line that a rule executes when building
+# a dependency.
+#
+# Set V to any non-blank value on the command line to enable output
+#
+$(V).SILENT: # Commands are not echo'ed to the terminal unless V is set
+
+# ----------------------------------------------------------------------------
 # NOTE: Create a way for all to be defined here so that it is the default
 #       target, but make it a dependency further down so that the real
 #       definition is later
@@ -26,6 +34,9 @@ PYTHON := python3
 # NOTE: We can add project or product specific overrides for any of these
 #       steps
 #
+MAKEFLAGS += --no-builtin-rules
+MAKEFLAGS += --no-builtin-variables
+
 .SUFFIXES :
 
 .NOTPARALLEL: # ensures that all deps are executed strictly in order
@@ -231,6 +242,28 @@ $(call log_info,ABS_CWD_PATH is $(ABS_CWD_PATH))
 $(call log_info,ABS_ROOT_PATH is $(ABS_ROOT_PATH))
 $(call log_info,ABS_SRC_PATH is $(ABS_SRC_PATH))
 
+# We can run the adaptabuild script from any folder down to the
+# root of the project. For example, if the root of the project is:
+#
+# /home/you/some/path/to/project
+#
+# Then we can run from any of the folders in that path.
+#
+# The macros to handle the case of running from a path that
+# requires the use of ".." in the path to adaptabuild_config.mak
+# are not worth the implementation complexity.
+#
+# Therefore we have a check here to ensure that we are running
+# from a valid path. Simply put, if the ABS_CWD_PATH is somewhere
+# below the ABS_ROOT_PATH then it will not be found inside ABS_ROOT_PATH
+# and we can error out of the makefile.
+#
+ifeq (, $(findstring $(ABS_CWD_PATH),$(ABS_ROOT_PATH)))
+    $(error adaptabuild cannot run from below the root path at $(ABS_ROOT_PATH))
+endif
+
+# Now we can safely set up the rest of adaptabuild
+#
 make_cwd_relative_path = $(or $(patsubst /%,%,$(patsubst $(ABS_CWD_PATH)%,%,$(1))),.)
 # make_src_relative_path = $(or $(patsubst /%,%,$(patsubst $(ABS_SRC_PATH)%,%,$(1))),.)
 # 

@@ -144,6 +144,6 @@ $(call log_debug,MODULE_LIBS is: $(MODULE_LIBS))
 
 $(TARGET_STEM)/$(MODULE).a : $($(MODULE)_OBJ) $($(MODULE)_OBJ_OPT3)
 	$(call log_info,Building $@ from $?)
-	$(ECHO_COMMAND)$(AR) -cr $@ $?
+	$(AR) -cr $@ $?
 
 # ----------------------------------------------------------------------------
