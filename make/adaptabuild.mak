@@ -19,14 +19,6 @@ MKPATH := mkdir -p
 PYTHON := python3
 
 # ----------------------------------------------------------------------------
-# Controls the output of the command line that a rule executes when building
-# a dependency.
-#
-# Set V to any non-blank value on the command line to enable output
-#
-$(V).SILENT: # Commands are not echo'ed to the terminal unless V is set
-
-# ----------------------------------------------------------------------------
 # NOTE: Create a way for all to be defined here so that it is the default
 #       target, but make it a dependency further down so that the real
 #       definition is later
@@ -71,6 +63,14 @@ baz::
 
 bif::
 	$(call log_warning,adaptabuild bif)
+
+# ----------------------------------------------------------------------------
+# Controls the output of the command line that a rule executes when building
+# a dependency.
+#
+# Set V to any non-blank value on the command line to enable output
+#
+$(V).SILENT: # Commands are not echo'ed to the terminal unless V is set
 
 # NOTE: THIS SHOULD BE EXTRACTED BY SPHINX/HAWKMOTH TO BE AUTOMATICALLY
 #       ADDED TO THE ADAPTABUILD DOCUMENTATION!
@@ -369,7 +369,7 @@ $(call log_info,PRODUCT is $(PRODUCT))
 # able to build the same source for multiple products or targets without
 # mixing up the resulting object files.
 #
-BUILD_PATH := $(ROOT_PATH)/build/$(PRODUCT)/$(MCU)
+BUILD_PATH := $(ROOT_PATH)/build/$(PRODUCT)/$(MCU)/$(BOARD)
 $(call log_info,BUILD_PATH is $(BUILD_PATH))
 
 ABS_BUILD_PATH := $(abspath $(BUILD_PATH))
@@ -380,7 +380,7 @@ $(call log_info,adjusted BUILD_PATH is $(BUILD_PATH))
 
 # Now do the same for the ARTIFACTS_PATH
 
-ARTIFACTS_PATH := $(ROOT_PATH)/artifacts/$(PRODUCT)/$(MCU)
+ARTIFACTS_PATH := $(ROOT_PATH)/artifacts/$(PRODUCT)/$(MCU)/$(BOARD)
 $(call log_info,ARTIFACTS_PATH is $(ARTIFACTS_PATH))
 
 ABS_ARTIFACTS_PATH := $(abspath $(ARTIFACTS_PATH))
