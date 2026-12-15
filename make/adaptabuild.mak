@@ -461,11 +461,9 @@ else
   LDSCRIPT := $(SRC_PATH)/$(PRODUCT)/config/$(MCU)/$(MCU_LINKER_SCRIPT)
 endif
 
-# TODO: MOVE THE ADDITIONAL LDSCRIPT_PATHs to MCU_LDSCRIPT_PATH IN validate_xxx_mcu.mak files
-# 
-LDSCRIPT_PATH += $(addprefix -L ,$(SRC_PATH)/third_party/pico-sdk/src/rp2_common/pico_standard_link/script_include)
-LDSCRIPT_PATH += $(addprefix -L ,$(SRC_PATH)/third_party/pico-sdk/src/rp2350/pico_platform/script_include)
-LDSCRIPT_PATH += $(addprefix -L ,$(SRC_PATH)/validate_toolchain/config/rp2350)
+# Create the LDSCRIPT_PATH for setting LDFLAGS for this build
+#
+LDSCRIPT_PATH += $(addprefix -L ,$(MCU_LDSCRIPT_PATH))
 
 # TODO: Separate the linker options between host and embedded builds.
 #       Host builds use g++ which does not support --start-group
