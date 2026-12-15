@@ -418,7 +418,7 @@ $(call log_notice,TESTABLE_MODULES is $(TESTABLE_MODULES))
 # NOTE: Improve the method of detecting if a bootloader is needed by
 # adding a top_level define in the ?adaptabuild_product.mak? file
 #
-# NOTE: This bootloader generation is specifically for RP2040. Consider
+# NOTE: This bootloader generation is specifically for RP2xxx. Consider
 #       making the boodloader post processing specific to a product of
 #       MCU?
 #
@@ -461,6 +461,12 @@ else
   LDSCRIPT := $(SRC_PATH)/$(PRODUCT)/config/$(MCU)/$(MCU_LINKER_SCRIPT)
 endif
 
+# TODO: MOVE THE ADDITIONAL LDSCRIPT_PATHs to MCU_LDSCRIPT_PATH IN validate_xxx_mcu.mak files
+# 
+LDSCRIPT_PATH += $(addprefix -L ,$(SRC_PATH)/third_party/pico-sdk/src/rp2_common/pico_standard_link/script_include)
+LDSCRIPT_PATH += $(addprefix -L ,$(SRC_PATH)/third_party/pico-sdk/src/rp2350/pico_platform/script_include)
+LDSCRIPT_PATH += $(addprefix -L ,$(SRC_PATH)/validate_toolchain/config/rp2350)
+
 # TODO: Separate the linker options between host and embedded builds.
 #       Host builds use g++ which does not support --start-group
 #       Embedded builds need --start-group
@@ -468,8 +474,8 @@ endif
 $(BUILD_PATH)/$(PRODUCT)/$(PRODUCT): LDFLAGS += $(LDSCRIPT_PATH) -T$(LDSCRIPT) 
 $(BUILD_PATH)/$(PRODUCT)/$(PRODUCT): $(MODULE_LIBS) $(LDSCRIPT)
 	$(LD) -g -o $@.elf $(SYSTEM_STARTUP_OBJ) < \
-          $(BUILD_PATH)/$(PRODUCT_MAIN).o \
           $(WEAK_OVERRIDES) \
+          $(BUILD_PATH)/$(PRODUCT_MAIN).o \
           $(LDGROUP) $(LDFLAGS) $(LDMAP) --cref
 	$(OBJCOPY) -O ihex $@.elf $@.hex
 	$(OBJCOPY) -O binary $@.elf $@.bin

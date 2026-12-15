@@ -20,15 +20,6 @@ ifeq ($(filter $(MCU),$(MCU_LIST)),$(MCU))
         MCU_FAMILY :=  rp2040
         MCU_CDEFS += PICO_RP2040
 
-        MCU_INCPATH += third_party/pico-sdk/src/rp2040/boot_stage2/asminclude
-        MCU_INCPATH += third_party/pico-sdk/src/rp2040/boot_stage2/include
-        MCU_INCPATH += third_party/pico-sdk/src/rp2040/hardware_regs/include
-        MCU_INCPATH += third_party/pico-sdk/src/rp2040/hardware_structs/include
-        MCU_INCPATH += third_party/pico-sdk/src/rp2040/pico_platform/include
-        MCU_INCPATH += third_party/pico-sdk/src/rp2040/pico_platform/script_include
-        MCU_INCPATH += third_party/pico-sdk/src/rp2_common/cmsis/stub/CMSIS/Device/RP2040/Include
-        MCU_INCPATH += third_party/pico-sdk/src/rp2_common/pico_fix/rp2040_usb_device_enumeration/include
-
         MCU_ARCH := cortex-m0plus -mfloat-abi=soft
         MCU_LDPATH := thumb/v6-m/nofp
         MCU_LINKER_SCRIPT := memmap_default.ld
@@ -39,17 +30,8 @@ ifeq ($(filter $(MCU),$(MCU_LIST)),$(MCU))
         MCU_FAMILY :=  rp2350
         MCU_CDEFS += PICO_RP2350
 
-#        MCU_INCPATH += third_party/pico-sdk/src/rp2040/boot_stage2/asminclude
-#        MCU_INCPATH += third_party/pico-sdk/src/rp2040/boot_stage2/include
-#        MCU_INCPATH += third_party/pico-sdk/src/rp2040/hardware_regs/include
-#        MCU_INCPATH += third_party/pico-sdk/src/rp2040/hardware_structs/include
-#        MCU_INCPATH += third_party/pico-sdk/src/rp2040/pico_platform/include
-#        MCU_INCPATH += third_party/pico-sdk/src/rp2040/pico_platform/script_include
-#        MCU_INCPATH += third_party/pico-sdk/src/rp2_common/cmsis/stub/CMSIS/Device/RP2040/Include
-#        MCU_INCPATH += third_party/pico-sdk/src/rp2_common/pico_fix/rp2040_usb_device_enumeration/include
-
-        MCU_ARCH := cortex-m0plus -mfloat-abi=soft
-        MCU_LDPATH := thumb/v6-m/nofp
+        MCU_ARCH := cortex-m33 -mfloat-abi=hard
+        MCU_LDPATH := thumb/v8-m.main+fp/hard
         MCU_LINKER_SCRIPT := memmap_default.ld
         BOOT_LINKER_SCRIPT := boot_stage2.ld
 
@@ -59,9 +41,32 @@ ifeq ($(filter $(MCU),$(MCU_LIST)),$(MCU))
 
 	include $(ADAPTABUILD_PATH)/make/toolchain/arm-none-eabi.mak
 
-#	MCU_MAK += third_party/cmsis_core/adaptabuild_module.mak
-#	MCU_MAK += third_party/pico-sdk/adaptabuild_module.mak
- #   
+    MCU_MAK += third_party/cmsis_core/adaptabuild_module.mak
+    MCU_MAK += third_party/pico-sdk/adaptabuild_module.mak
+
+# ----------------------------------------------------------------------------
+# Avoid adding the MCU_INCPATH here - if you need to access rp2xxxx headers
+# then consider including $(pico-sdk_INCPATH)
+# ----------------------------------------------------------------------------
+
+ #
+ #        MCU_INCPATH += third_party/pico-sdk/src/rp2040/boot_stage2/asminclude
+#        MCU_INCPATH += third_party/pico-sdk/src/rp2040/boot_stage2/include
+#        MCU_INCPATH += third_party/pico-sdk/src/rp2040/hardware_regs/include
+#        MCU_INCPATH += third_party/pico-sdk/src/rp2040/hardware_structs/include
+#        MCU_INCPATH += third_party/pico-sdk/src/rp2040/pico_platform/include
+#        MCU_INCPATH += third_party/pico-sdk/src/rp2040/pico_platform/script_include
+#        MCU_INCPATH += third_party/pico-sdk/src/rp2_common/cmsis/stub/CMSIS/Device/RP2040/Include
+#        MCU_INCPATH += third_party/pico-sdk/src/rp2_common/pico_fix/rp2040_usb_device_enumeration/include
+#        MCU_INCPATH += third_party/pico-sdk/src/rp2040/boot_stage2/asminclude
+#        MCU_INCPATH += third_party/pico-sdk/src/rp2040/boot_stage2/include
+#        MCU_INCPATH += third_party/pico-sdk/src/rp2040/hardware_regs/include
+#        MCU_INCPATH += third_party/pico-sdk/src/rp2040/hardware_structs/include
+#        MCU_INCPATH += third_party/pico-sdk/src/rp2040/pico_platform/include
+#        MCU_INCPATH += third_party/pico-sdk/src/rp2040/pico_platform/script_include
+#        MCU_INCPATH += third_party/pico-sdk/src/rp2_common/cmsis/stub/CMSIS/Device/RP2040/Include
+#        MCU_INCPATH += third_party/pico-sdk/src/rp2_common/pico_fix/rp2040_usb_device_enumeration/include
+
  #   MCU_INCPATH += third_party/pico-sdk/src/boards/include
  #   MCU_INCPATH += third_party/pico-sdk/src/common/boot_picobin_headers/include
  #   MCU_INCPATH += third_party/pico-sdk/src/common/boot_picoboot_headers/include
