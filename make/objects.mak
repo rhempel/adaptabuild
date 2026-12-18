@@ -77,7 +77,7 @@ $(call log_info,adjusted PREREQ_STEM is $(PREREQ_STEM))
 # $(MODULE)_PATH so that the match for the object sets the INCPATH, CDEFS, and
 # CFLAGS to match with the destination object!
 #
-$(TARGET_STEM)/%.o: INCPATH := $($(MODULE)_INCPATH)
+$(TARGET_STEM)/%.o: INCPATH := $($(MODULE)_INCPATH) $($(MODULE)_SDK_INCPATH)
 $(TARGET_STEM)/%.o: CDEFS   := $($(MODULE)_CDEFS)
 $(TARGET_STEM)/%.o: CFLAGS  := $($(MODULE)_CFLAGS)
 

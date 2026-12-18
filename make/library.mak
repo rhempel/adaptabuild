@@ -118,7 +118,7 @@ $(call log_notice,$(MODULE)_SRC is $($(MODULE)_SRC))
 $(call log_notice,$(MODULE)_OBJ is $($(MODULE)_OBJ))
 $(call log_notice,$(MODULE)_DEP is $($(MODULE)_DEP))
 
--include $($(MODULE)_DEP)
+#-include $($(MODULE)_DEP)
 
 # This is an example of a way to specify a specific kind of object
 # file option and compile time - in this case we want to compile
@@ -129,7 +129,7 @@ $(call log_notice,$(MODULE)_DEP is $($(MODULE)_DEP))
 $(MODULE)_OBJ_OPT3 := $(subst .c,.o_opt3,$($(MODULE)_SRC_OPT3))
 $(MODULE)_DEP_OPT3 := $(subst .o_opt3,.d,$($(MODULE)_OBJ_OPT3))
 
--include $($(MODULE)_DEP_OPT3)
+#-include $($(MODULE)_DEP_OPT3)
 
 # Add the module specific library to the list of modules that must
 # be built for the project. Note that we store the library with the

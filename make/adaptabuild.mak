@@ -424,21 +424,30 @@ $(call log_notice,TESTABLE_MODULES is $(TESTABLE_MODULES))
 #
 ifeq ($(BOOT_LINKER_SCRIPT),)
     bootloader :
+    BOOTLOADER_OBJ :=
 else
     bootloader : $(BUILD_PATH)/$(PRODUCT)/$(PRODUCT).boot
+    BOOTLOADER_OBJ := $(BUILD_PATH)/$(PRODUCT)/$(PRODUCT).boot.padded_checksummed.o
 endif
 
+# THIS MIGHT BE SIMPLIFYABLE - WE HAVE THE LD SEARCH PATH SET IN THE MCU_VALIDATE_XXX file
+#
 BOOT_LDSCRIPT := $(SRC_PATH)/$(PRODUCT)/config/$(MCU)/$(BOOT_LINKER_SCRIPT)
 
-$(BUILD_PATH)/$(PRODUCT)/$(PRODUCT).boot: LDFLAGS += -T $(BOOT_LDSCRIPT)
+# Create the LDSCRIPT_PATH for setting LDFLAGS for this build
+#
+BOOT_LDSCRIPT_PATH += $(addprefix -L ,$(MCU_LDSCRIPT_PATH))
+
+$(BUILD_PATH)/$(PRODUCT)/$(PRODUCT).boot: LDFLAGS += $(BOOT_LDSCRIPT_PATH) -T $(BOOT_LDSCRIPT)
 $(BUILD_PATH)/$(PRODUCT)/$(PRODUCT).boot: LDGROUP =
 $(BUILD_PATH)/$(PRODUCT)/$(PRODUCT).boot: $(MODULE_LIBS) $(BOOT_LDSCRIPT)
 	$(LD) -g -o $@.elf  $(SYSTEM_BOOT_OBJ) \
               $(LDGROUP) $(LDFLAGS) $(LDMAP) --cref
 	$(OBJCOPY) -O binary $@.elf $@.bin
-	$(PYTHON) $(SRC_PATH)/$(pico-sdk_PATH)/src/rp2040/boot_stage2/pad_checksum \
-              -s 0xffffffff \
+
+	$(PYTHON) $(SRC_PATH)/$(pico-sdk_PATH)/src/$(MCU)/boot_stage2/$(MCU_PAD_BOOTLOADER) \
               $@.bin $@.padded_checksummed.s
+#              -s 0xffffffff
 	$(CC) -c $(CFLAGS) $(DEPFLAGS) $(COVFLAGS) -o $@.padded_checksummed.o $@.padded_checksummed.s
 
 # ----------------------------------------------------------------------------
@@ -451,6 +460,8 @@ $(BUILD_PATH)/$(PRODUCT)/$(PRODUCT).boot: $(MODULE_LIBS) $(BOOT_LDSCRIPT)
 executable : $(BUILD_PATH)/$(PRODUCT)/$(PRODUCT)
 	$(call log_warning,adaptabuild executable)
 
+# THIS MIGHT BE SIMPLIFYABLE - WE HAVE THE LD SEARCH PATH SET IN THE MCU_VALIDATE_XXX file
+#
 ifneq ($(strip $(LDSCRIPT_PATH) $(CUSTOM_LINKER_SCRIPT_PATH)),)
   LDSCRIPT_PATH := $(addprefix -L ,$(LDSCRIPT_PATH) $(CUSTOM_LINKER_SCRIPT_PATH))
 endif
@@ -472,8 +483,9 @@ LDSCRIPT_PATH += $(addprefix -L ,$(MCU_LDSCRIPT_PATH))
 $(BUILD_PATH)/$(PRODUCT)/$(PRODUCT): LDFLAGS += $(LDSCRIPT_PATH) -T$(LDSCRIPT) 
 $(BUILD_PATH)/$(PRODUCT)/$(PRODUCT): $(MODULE_LIBS) $(LDSCRIPT)
 	$(LD) -g -o $@.elf $(SYSTEM_STARTUP_OBJ) < \
-          $(WEAK_OVERRIDES) \
           $(BUILD_PATH)/$(PRODUCT_MAIN).o \
+          $(BOOTLOADER_OBJ) \
+          $(WEAK_OVERRIDES) \
           $(LDGROUP) $(LDFLAGS) $(LDMAP) --cref
 	$(OBJCOPY) -O ihex $@.elf $@.hex
 	$(OBJCOPY) -O binary $@.elf $@.bin
